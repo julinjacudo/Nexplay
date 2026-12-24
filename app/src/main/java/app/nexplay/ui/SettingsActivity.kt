@@ -10,6 +10,7 @@ import android.widget.Switch
 import android.widget.Toast
 import app.nexplay.core.Images
 import app.nexplay.core.Prefs
+import app.nexplay.core.Store
 import app.nexplay.overlay.BubbleService
 class SettingsActivity : Activity() {
     private lateinit var prefs: Prefs
@@ -68,13 +69,14 @@ class SettingsActivity : Activity() {
         section("Reprodução")
         box.addView(ui.text("Qualidade de vídeo: automática. O player oficial do YouTube não permite que apps fixem a resolução; ele escolhe conforme a conexão e o tamanho da janela.", 13f, ui.dim))
         toggle("Iniciar vídeo automaticamente", "autoplay", true)
-        toggle("Ao sair do app, abrir o mini player", "floatOnLeave", true)
+        toggle("Ao sair do app, continuar em Picture-in-Picture", "floatOnLeave", true)
         toggle("Pausar ao desconectar fones (vale após reabrir o player)", "noisy", true)
         box.addView(ui.text("Controles na notificação e tela de bloqueio valem para o Modo Música. Vídeos do YouTube pausam com a tela apagada, por regra do YouTube.", 13f, ui.dim))
+        button("Apagar histórico e recomendações") { Store(this).clearTaste(); toast("Apagado") }
         section("Desempenho")
         toggle("Economia de recursos (sem miniaturas, animações e pré-carregamento)", "eco", false)
         toggle("Carregar miniaturas", "thumbs", true)
-        button("Limpar cache") { Images.clear(); WebView(this).apply { clearCache(true); destroy() }; toast("Cache limpo") }
+        button("Limpar cache") { Images.clear(); Store(this).save("feed_video", emptyList()); Store(this).save("feed_music", emptyList()); WebView(this).apply { clearCache(true); destroy() }; toast("Cache limpo") }
         section("Sobre")
         box.addView(ui.text("NEXPLAY ${packageManager.getPackageInfo(packageName, 0).versionName}. Código aberto, licença MIT.", 14f))
         button("Privacidade e créditos") {

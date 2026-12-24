@@ -11,6 +11,9 @@ class Store(c: Context) {
     fun list(key: String): List<Item> = JSONArray(p.s(key, "[]")).let { a -> List(a.length()) { Item.of(a.getJSONObject(it)) } }
     fun save(key: String, items: List<Item>) = p.set(key, JSONArray(items.map { it.json() }).toString())
     fun addHistory(key: String, item: Item) = save(key, (listOf(item) + list(key).filter { it.id != item.id }).take(30))
+    fun queries(kind: String): List<String> = JSONArray(p.s("q_$kind", "[]")).let { a -> List(a.length()) { a.getString(it) } }
+    fun addQuery(kind: String, query: String) = p.set("q_$kind", JSONArray((listOf(query) + queries(kind).filter { !it.equals(query, true) }).take(8)).toString())
+    fun clearTaste() = p.sp.edit().remove("q_video").remove("q_music").remove("feed_video").remove("feed_music").remove("videos").remove("songs").apply()
     fun playlists(): List<String> = JSONArray(p.s("playlists", "[]")).let { a -> List(a.length()) { a.getString(it) } }
     fun addToPlaylist(name: String, item: Item) {
         if (name !in playlists()) p.set("playlists", JSONArray(playlists() + name).toString())

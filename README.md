@@ -18,7 +18,10 @@ Cada envio para `main` gera um APK via GitHub Actions. Localmente: `gradle assem
 ## Estrutura (`app/src/main/java/app/nexplay`)
 `core` preferências, API, cache e histórico · `ui` telas · `media` Media3 (MediaSessionService) · `overlay` bolinha e mini player · `video` player IFrame oficial.
 
+## Bolinha
+Modo Normal: menu "Para você" e Picture-in-Picture. Modo Música: player com capa, progresso e busca (arquivos do aparelho e [Audius](https://audius.co)).
+
 ## Limites da plataforma
 - A resolução do vídeo é escolhida pelo YouTube; o player não permite fixá-la.
 - Vídeo do YouTube não toca escondido nem com a tela apagada, e os anúncios dele não são removidos.
-- Modo Música toca arquivos do aparelho e links próprios; resultados do YouTube abrem no app oficial.
+- Modo Música toca arquivos do aparelho e links próprios; busca online usa o Audius; o YouTube abre no app oficial.

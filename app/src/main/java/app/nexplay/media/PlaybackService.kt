@@ -20,6 +20,7 @@ import androidx.media3.session.SessionToken
 import app.nexplay.core.Item
 import app.nexplay.core.Prefs
 import app.nexplay.ui.MainActivity
+import app.nexplay.video.PipActivity
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 @OptIn(UnstableApi::class)
@@ -33,7 +34,7 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         player.addListener(object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { if (isPlaying) onMusicStart?.invoke() }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { if (isPlaying) PipActivity.close() }
         })
         active = player
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -55,7 +56,6 @@ class PlaybackService : MediaSessionService() {
     }
     companion object {
         var active: Player? = null
-        var onMusicStart: (() -> Unit)? = null
         fun connect(c: Context, done: (MediaController) -> Unit): ListenableFuture<MediaController> {
             val f = MediaController.Builder(c, SessionToken(c, ComponentName(c, PlaybackService::class.java))).buildAsync()
             f.addListener({ if (!f.isCancelled) runCatching { done(f.get()) } }, ContextCompat.getMainExecutor(c))
